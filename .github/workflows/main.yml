@@ -1,1 +1,25 @@
-
+on:
+  push:
+    branches:
+      - master
+jobs:
+  build:
+    runs-on: ubuntu-latest  
+    steps:
+      - name: Check
+        uses: actions/checkout@v3
+      - name: docker login 
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKER_USERNAME }}
+          password: ${{ secrets.DOCKER_PASSWORD }}
+      - name: Build image
+        run: |
+          docker build -t ${{ secrets.DOCKER_USERNAME }}/mennatallah2023040397:latest .
+      - name: Push image
+        run: |
+          docker push ${{ secrets.DOCKER_USERNAME }}/mennatallah2023040397:latest
+      - name: Run container
+        run: |
+          docker run -d -p 8080:3000 --name mycontainer \
+          ${{ secrets.DOCKER_USERNAME }}/mennatallah2023040397:latest
